@@ -1,0 +1,528 @@
+/* ============================================================
+   iOS (Apple Clock) uslubidagi Stopwatch
+   Light / Dark rejim avtomatik (prefers-color-scheme)
+   ============================================================ */
+
+/* ---------- LIGHT (asosiy) ---------- */
+.stage {
+  --stage-bg: #e9e9ee;
+  --stage-bg-2: #d7d8e0;
+
+  --frame: #d8d8dc;
+  --frame-edge: rgba(0, 0, 0, 0.28);
+
+  --screen-bg: #f2f2f7;
+  --surface: #ffffff;
+
+  --label: #000000;
+  --label-2: rgba(60, 60, 67, 0.6);
+  --label-3: rgba(60, 60, 67, 0.3);
+  --separator: rgba(60, 60, 67, 0.2);
+
+  --fill-gray: rgba(120, 120, 128, 0.16);
+  --fill-gray-press: rgba(120, 120, 128, 0.28);
+  --thumb: #ffffff;
+  --thumb-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+
+  --green: #248a3d;
+  --green-fill: rgba(52, 199, 89, 0.22);
+  --red: #d70015;
+  --red-fill: rgba(255, 59, 48, 0.18);
+  --blue: #007aff;
+  --orange: #c93400;
+
+  --island: #1c1c1e;
+}
+
+/* ---------- DARK ---------- */
+@media (prefers-color-scheme: dark) {
+  .stage[data-theme='auto'] {
+    --stage-bg: #16161a;
+    --stage-bg-2: #0a0a0c;
+
+    --frame: #3a3a3c;
+    --frame-edge: rgba(0, 0, 0, 0.9);
+
+    --screen-bg: #000000;
+    --surface: #1c1c1e;
+
+    --label: #ffffff;
+    --label-2: rgba(235, 235, 245, 0.6);
+    --label-3: rgba(235, 235, 245, 0.3);
+    --separator: rgba(84, 84, 88, 0.65);
+
+    --fill-gray: rgba(142, 142, 147, 0.24);
+    --fill-gray-press: rgba(142, 142, 147, 0.4);
+    --thumb: #636366;
+    --thumb-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+
+    --green: #30d158;
+    --green-fill: rgba(48, 209, 88, 0.22);
+    --red: #ff453a;
+    --red-fill: rgba(255, 69, 58, 0.22);
+    --blue: #0a84ff;
+    --orange: #ff9f0a;
+
+    --island: #000000;
+  }
+}
+
+/* Qo'lda tanlangan dark — media query'dan keyin turishi shart */
+.stage[data-theme='dark'] {
+  --stage-bg: #16161a;
+  --stage-bg-2: #0a0a0c;
+
+  --frame: #3a3a3c;
+  --frame-edge: rgba(0, 0, 0, 0.9);
+
+  --screen-bg: #000000;
+  --surface: #1c1c1e;
+
+  --label: #ffffff;
+  --label-2: rgba(235, 235, 245, 0.6);
+  --label-3: rgba(235, 235, 245, 0.3);
+  --separator: rgba(84, 84, 88, 0.65);
+
+  --fill-gray: rgba(142, 142, 147, 0.24);
+  --fill-gray-press: rgba(142, 142, 147, 0.4);
+  --thumb: #636366;
+  --thumb-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+
+  --green: #30d158;
+  --green-fill: rgba(48, 209, 88, 0.22);
+  --red: #ff453a;
+  --red-fill: rgba(255, 69, 58, 0.22);
+  --blue: #0a84ff;
+  --orange: #ff9f0a;
+
+  --island: #000000;
+}
+
+/* ---------- Sahna ---------- */
+.stage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background: radial-gradient(
+    120% 120% at 50% 0%,
+    var(--stage-bg) 0%,
+    var(--stage-bg-2) 100%
+  );
+  transition: background 0.35s ease;
+}
+
+/* ---------- iPhone ramkasi ---------- */
+.phone {
+  position: relative;
+  width: 393px;
+  height: 852px;
+  max-height: calc(100vh - 64px);
+  border-radius: 58px;
+  padding: 11px;
+  background: linear-gradient(
+    150deg,
+    var(--frame) 0%,
+    rgba(255, 255, 255, 0.35) 22%,
+    var(--frame) 46%,
+    rgba(0, 0, 0, 0.18) 74%,
+    var(--frame) 100%
+  );
+  box-shadow:
+    0 0 0 1.5px var(--frame-edge),
+    0 40px 80px -20px rgba(0, 0, 0, 0.55),
+    0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.phone__screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 47px;
+  overflow: hidden;
+  background: var(--screen-bg);
+  color: var(--label);
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  transition:
+    background 0.35s ease,
+    color 0.35s ease;
+}
+
+/* ---------- Status bar ---------- */
+.statusbar {
+  flex: none;
+  height: 54px;
+  padding: 14px 30px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--label);
+}
+
+.statusbar__icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Dynamic Island ---------- */
+.island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 124px;
+  height: 35px;
+  border-radius: 20px;
+  background: var(--island);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  z-index: 5;
+}
+
+/* ---------- Ekran ichi ---------- */
+.screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 20px 0;
+}
+
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 12px;
+}
+
+.large-title {
+  font-size: 34px;
+  line-height: 41px;
+  font-weight: 700;
+  letter-spacing: 0.37px;
+}
+
+/* ---------- iOS segmented control (tema) ---------- */
+.seg {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 108px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--fill-gray);
+  transition: background 0.35s ease;
+}
+
+.seg__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 3);
+  height: calc(100% - 4px);
+  border-radius: 7px;
+  background: var(--thumb);
+  box-shadow: var(--thumb-shadow);
+  transform: translateX(calc(var(--i) * 100%));
+  transition:
+    transform 0.32s cubic-bezier(0.32, 0.8, 0.35, 1),
+    background 0.35s ease;
+}
+
+.seg__item {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--label-2);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.25s ease;
+}
+
+.seg__item.is-active {
+  color: var(--label);
+}
+
+.seg__item:active {
+  transform: scale(0.92);
+}
+
+/* ---------- Input (iOS search field) ---------- */
+.field {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--fill-gray);
+  color: var(--label-2);
+  transition: background 0.2s ease;
+}
+
+.field:focus-within {
+  background: var(--fill-gray-press);
+}
+
+.field__icon {
+  flex: none;
+}
+
+.field__input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 17px;
+  color: var(--label);
+  caret-color: var(--blue);
+}
+
+.field__input::placeholder {
+  color: var(--label-3);
+}
+
+.field__clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--label-3);
+  cursor: pointer;
+}
+
+/* ---------- Katta vaqt ---------- */
+.dial {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 0 22px;
+}
+
+.dial__time {
+  font-size: 84px;
+  line-height: 1;
+  font-weight: 200;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  color: var(--label);
+}
+
+.dial__task {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--blue);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Dumaloq tugmalar ---------- */
+.controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 22px;
+}
+
+.circle {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border: none;
+  border-radius: 50%;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.12s ease,
+    filter 0.18s ease,
+    opacity 0.2s ease;
+  background: var(--btn-fill);
+  color: var(--btn-text);
+}
+
+.circle::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--btn-fill);
+  pointer-events: none;
+}
+
+.circle:active:not(:disabled) {
+  filter: brightness(1.35);
+  transform: scale(0.96);
+}
+
+.circle--gray {
+  --btn-fill: var(--fill-gray);
+  --btn-text: var(--label);
+}
+
+.circle--green {
+  --btn-fill: var(--green-fill);
+  --btn-text: var(--green);
+}
+
+.circle--red {
+  --btn-fill: var(--red-fill);
+  --btn-text: var(--red);
+}
+
+.circle.is-off {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- Lap ro'yxati ---------- */
+.laps {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 0.5px solid var(--separator);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 12px,
+    #000 calc(100% - 26px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 12px,
+    #000 calc(100% - 26px),
+    transparent 100%
+  );
+}
+
+.laps::-webkit-scrollbar {
+  width: 0;
+}
+
+.lap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 2px;
+  font-size: 17px;
+  border-bottom: 0.5px solid var(--separator);
+  color: var(--label);
+  animation: lap-in 0.28s ease both;
+}
+
+.lap__time {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: 0.3px;
+}
+
+.lap--live {
+  color: var(--label-2);
+}
+
+.lap.is-best {
+  color: var(--green);
+}
+
+.lap.is-worst {
+  color: var(--orange);
+}
+
+.laps__empty {
+  padding: 34px 10px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--label-3);
+}
+
+@keyframes lap-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Home indicator ---------- */
+.home-indicator {
+  flex: none;
+  width: 140px;
+  height: 5px;
+  margin: 6px auto 9px;
+  border-radius: 3px;
+  background: var(--label);
+  opacity: 0.85;
+}
+
+/* ---------- Kichik ekranlar: ramkani olib tashlaymiz ---------- */
+@media (max-width: 460px), (max-height: 720px) {
+  .stage {
+    padding: 0;
+    background: var(--screen-bg);
+  }
+
+  .phone {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border-radius: 0;
+    background: var(--screen-bg);
+    box-shadow: none;
+  }
+
+  .phone__screen {
+    border-radius: 0;
+  }
+
+  .island {
+    display: none;
+  }
+
+  .statusbar {
+    height: 44px;
+    padding-top: 10px;
+  }
+
+  .dial__time {
+    font-size: 72px;
+  }
+}
